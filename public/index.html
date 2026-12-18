@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rohith’s Room • Samala Rohith Reddy</title>
+<meta name="description" content="Explore Samala Rohith Reddy’s interactive developer room, software projects and algorithm visualizers.">
+<link rel="preload" as="image" href="r6.webp"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong><button class="portrait" data-page="About me" aria-label="About Rohith"><img alt="" src="rohith.webp"></button>Rohith’s Room</strong>
+<div class="row"><button id="recruit" data-icon="briefcase-business" aria-label="Recruiter view"><span>Recruiter view</span></button><button id="settings" aria-label="Room settings" data-icon="sliders-horizontal"></button><button id="sound" aria-label="Music player" data-icon="volume-x"></button><button id="theme" aria-label="Switch to day" data-icon="sun"></button><a class="cv" href="Rohith-Reddy.pdf" download data-icon="file-text">Resume</a></div></header>
+<main>
+<section><div class="intro">Chennai, India &nbsp; / &nbsp; <time id="localTime">IST</time></div>
+<h1>Rohith<br><em>Reddy.</em></h1>
+<h2>Software Engineer</h2>
+<p>I’m a computer science student at SRMIST. I like solving problems in Java, figuring out why things break, and playing tennis after class.</p>
+<div class="row actions"><button class="primary" data-icon="monitor" data-page="Projects">My projects</button><button id="hire" data-icon="briefcase-business">Hire me</button><a data-icon="github" aria-label="GitHub" href="https://github.com/Rohith20062509" target="_blank" rel="noopener"></a><a data-icon="linkedin" aria-label="LinkedIn" href="https://www.linkedin.com/in/rohithreddy2006/" target="_blank" rel="noopener"></a></div>
+<div class="shortcuts"><button data-icon="panels-top-left" id="desktop">RohithOS</button><button data-icon="bot" id="assistant">Ask me</button><button data-icon="trophy" id="badges" aria-label="Explore the room"><span id="progress"></span></button></div>
+<div class="labs"><button id="xray" data-icon="scan-line">X-Ray</button><button id="break" data-icon="flask-conical">Break my project</button><button id="mark" data-icon="grid-3x3">Leave your mark</button></div></section>
+<div class="stage"><div class="viewport"><div id="room" tabindex="0" role="group" aria-label="Developer room. Drag or use left and right keys to turn.">
+<img id="scene" src="r6.webp" alt="An isometric bedroom with glowing code monitors, a bookshelf, a city skyline and a cat asleep on the bed" draggable="false"><canvas id="gl" hidden></canvas><canvas id="life"></canvas></div></div>
+<div class="guide"><span data-icon="rotate-3d">Drag to rotate</span><i></i><span data-icon="mouse-pointer-click">Tap objects</span><button id="replay" title="Replay the morning with sound or skip to the desk">Skip intro</button><button id="zoom" data-icon="zoom-in">Enlarge</button></div>
+<div id="tools" hidden><button id="tilt" data-icon="rotate-3d" aria-label="Reset view" title="Reset view"></button>
+<label>Rotate<input id="turn" type="range" min="0" max="12" value="6"></label>
+<label>Zoom<input id="size" type="range" min="100" max="230" value="100"></label>
+<button id="marks" aria-pressed="true">Dots</button>
+<button id="exit" aria-label="Exit enlarged view" data-icon="x"></button></div></div>
+</main>
+<nav aria-label="Portfolio"></nav>
+<dialog aria-labelledby="heading"><div class="bar"><h2 id="heading"></h2><button aria-label="Close" id="close" data-icon="x"></button></div><article></article></dialog>
+<script src="icons.js"></script><div id="toast" role="status"></div><script src="app.js"></script><script src="graphics.js"></script><script src="world.js"></script><script src="features.js"></script><script src="os.js"></script><script src="lab.js"></script></body></html>

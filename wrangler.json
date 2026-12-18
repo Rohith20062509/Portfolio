@@ -1,0 +1,12 @@
+{
+  "name": "rohithreddyportfolio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "assets": {"directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "rohith-room-wall",
+    "database_id": "1d61f854-06c2-4f45-83a4-43383ddfa4cb",
+    "migrations_dir": "migrations"
+  }]
+}

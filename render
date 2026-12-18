@@ -1,0 +1,1 @@
+blender -b -t 8 -P room.py -- "$@" >/tmp/blendlog 2>&1
