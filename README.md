@@ -1,64 +1,108 @@
-# Rohith’s Room 8.0
+# Rohith’s Room
 
-The clickable desk frame uses public/frame.webp, your original photo. To change the default for all visitors, replace that file with a square WebP and deploy again. Choosing a photo on the page saves it only in that browser. The avatar portrait lives in public/rohith.webp.
-The introduction plays once on each load. Use Replay intro to hear the alarm if autoplay is restricted. Reduced motion skips the opening automatically.
-An independent copy of Samala Rohith Reddy’s software engineering portfolio. The site runs on Cloudflare Workers with static assets and a D1 database for Leave Your Mark. You can preview everything locally without a Cloudflare account.
+**[Explore the live room](https://rohithreddyportfolio.sunny20062509.workers.dev/) · [Run locally](#run-locally) · [How it works](#how-it-works)**
 
-## Start on your Mac
+I’m Samala Rohith Reddy, a computer science student at SRMIST. I built my portfolio as a room you can explore. The monitors open my projects, the tennis racket tells you a little about life after class, and the cat has one rule. Stay off the keyboard.
 
-1. Install Node.js 24 LTS from https://nodejs.org/ if needed. Check your version with `node -v`.
-2. Unzip the archive. Open Terminal, type `cd ` with a trailing space, drag the extracted folder containing package.json into Terminal, then press Return.
-3. Run these commands in order.
+<p align="center">
+  <a href="https://rohithreddyportfolio.sunny20062509.workers.dev/">
+    <img src="./public/r6.webp" width="44%" alt="Night view of the room with a glowing desk, two monitors and a city skyline">
+    <img src="./public/r106.webp" width="44%" alt="Daylight view of the same room">
+  </a>
+  <br>
+  <em>Two of the 26 room renders. The browser adds the characters, weather and interactions.</em>
+</p>
+
+## A quick tour
+
+If you’re here to review my work, **Recruiter view** puts my projects, experience and résumé in one place. If you have a minute to explore, start at the monitors.
+
+| Try this | What happens |
+| --- | --- |
+| Click a monitor | Open **RohithOS**, a desktop where you can browse projects in movable windows. |
+| Open **X-Ray** and select the cat | Inspect the room’s wireframe and read the function that keeps Mochi on the mattress. |
+| Open **Break My Project** and choose **Traffic spike** | Simulate 10,000 reads for 250 unique profiles. Enable caching and compare the results. The simulation runs in your browser. |
+| Open **Hire me** and choose **Ride matching** | See how I’d handle two passengers booking the last seat at the same time, and how I’d test the solution. |
+| Choose **Leave your mark** | Pick one of eight colours and claim an empty pixel on a shared 24 × 16 wall. |
+
+Drag the room to rotate it, or focus it and use **←** and **→**. Press **Home** to return to the centre. The wake-up scene has skip and replay controls and respects reduced-motion preferences.
+
+## How it works
+
+### Keeping the scene interactive
+
+The default view uses 13 camera angles, each rendered in Blender for day and night. That lets me keep the soft lighting and shadows without rendering the whole room in real time. For continuous rotation, you can enable **Continuous 3D rotation** in Room settings on a browser with WebGL 2.
+
+Both modes share the same coordinate system. As the camera turns, [world.js](./public/world.js) projects the avatar, cat and clickable objects onto the screen. The alarm stays beside the bed, and you can still click the photo frame from another angle.
+
+### Giving every visitor a pixel
+
+The wall is the part of the room that visitors can change for everyone. A [TypeScript Worker](./worker/wall.ts) handles reads and writes at `/api/wall`.
+
+```mermaid
+flowchart LR
+    A[Browser] -->|Page and room assets| B[Cloudflare static assets]
+    A -->|GET or POST /api/wall| C[Cloudflare Worker]
+    C -->|Read or claim a pixel| D[(D1 database)]
+```
+
+What if two visitors choose the same pixel? The [database schema](./migrations/0000_wall.sql) makes the cell number a primary key and the visitor hash unique. The Worker attempts one insert. If the cell or visitor already exists, it returns HTTP 409 and leaves the existing mark untouched.
+
+The visitor ID comes from a first-party cookie. Clearing cookies or switching browsers creates a new identity. Room settings and personal photo-frame changes stay in the visitor’s browser.
+
+## Run locally
+
+Use **Node.js 24** and npm. From the repository root, run the following commands.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local address Wrangler prints, usually http://localhost:8787. Use Control+C to stop. On later visits run `npm run dev`. Opening index.html directly skips the local server and database.
+Open the local URL printed by Wrangler, usually [localhost:8787](http://localhost:8787). The development script applies the local D1 migration before starting the server. You can run the room without a Cloudflare account or Blender.
 
-## Before publishing
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Check all 26 renders and mesh size, then test wall conflicts, invalid cells and visitor ownership using in-memory SQLite. |
+| `npm run check` | Bundle the Worker and check deployment settings in a dry run. |
+| `npm run db:local` | Apply migrations to the local database. |
 
-The public folder includes Rohith-Reddy.pdf with your phone number and email. Replace it with a redacted PDF under the same name if you want to keep the phone number private. The site also includes your email and social links. A public GitHub repository exposes the files in it. Keep the repository private if you prefer.
+## Source guide
 
-## Deploy to your own Cloudflare account
+| Files | Responsibility |
+| --- | --- |
+| [index.html](./public/index.html) · [style.css](./public/style.css) | Homepage, layout and room controls |
+| [app.js](./public/app.js) · [features.js](./public/features.js) | Portfolio content, algorithm demos, recruiter view and audio |
+| [world.js](./public/world.js) · [graphics.js](./public/graphics.js) | Canvas animation, object positions, weather and WebGL 2 rendering |
+| [os.js](./public/os.js) · [lab.js](./public/lab.js) | Desktop, X-Ray, failure simulations and visitor wall |
+| [room.py](./room.py) · [finish.py](./finish.py) | Blender scene generation and image processing |
+| [worker](./worker/) · [migrations](./migrations/) · [tests](./tests/) | Request handling, database schema and automated checks |
 
-This creates a separate website. It does not change the existing ChatGPT-hosted site. A normal workers.dev deployment is public, so review the résumé first.
+<details>
+<summary><strong>Deploy your own copy on Cloudflare</strong></summary>
 
-1. Create a Cloudflare account at https://dash.cloudflare.com/. From the project folder, sign in and create a D1 database.
+Review the résumé, photos, contact information and social links in `public/` before publishing. Replace them with your own if you fork this project.
 
-```sh
-npx wrangler login
-npx wrangler d1 create rohith-room-wall
-```
+1. Set a Worker name in [wrangler.json](./wrangler.json). Sign in and create a D1 database if you don’t already have one.
 
-2. Open wrangler.json. Replace the all-zero database_id with the ID printed by Cloudflare. Keep one D1 entry bound to DB. If Wrangler offers to configure the database automatically, you can decline and edit the existing entry yourself.
-3. Validate the bundle, apply the remote database migration, then deploy.
+   ```sh
+   npx wrangler login
+   npx wrangler d1 create rohith-room-wall
+   ```
 
-```sh
-npm run check
-npm run db:remote
-npm run deploy
-```
+2. If Wrangler offers to add a binding, decline. Update the existing `database_id` in `wrangler.json` with the ID returned by Cloudflare. Keep the binding named `DB` and the migrations directory set to `migrations`.
+3. Check the bundle, apply the migration to the remote database and deploy.
 
-4. Open the URL printed by Wrangler. Check the homepage, Hire me, X-Ray, RohithOS, résumé, and Leave Your Mark. The wall starts empty. Confirming a pixel saves it permanently. The local development database stays on your Mac.
-5. To update later, edit the source and run `npm run deploy`. Apply new database migrations first if you add any.
+   ```sh
+   npm run check
+   npm run db:remote
+   npm run deploy
+   ```
 
-## Where to make changes
+A static host can serve the files in `public/`. For the shared wall to work there, proxy `/api/wall` to the deployed Worker.
 
-- public/index.html and public/style.css contain the homepage and visual design.
-- public/app.js contains the portfolio entries, actions, and algorithm demos.
-- public/world.js and public/graphics.js control animation, weather, and WebGL rendering.
-- public/os.js implements the desktop. public/features.js contains the recruiter view, résumé-based Q&A, audio and games.
-- public/lab.js contains the hiring scenarios, fault simulations, X-Ray viewer and pixel wall interface.
-- worker/index.ts and worker/wall.ts serve the app and wall API. migrations/0000_wall.sql defines the empty database.
-- public/room.bin, public/room.json and the 26 WebP views are ready to use. room.py, render and finish.py are optional Blender and Python tools for rebuilding them. Optional offline rendering uses Blender 4.3 and Python with numpy, opencv-python-headless and oidn on Linux x64. You do not need Blender to run or publish the site.
-- License notices for the icons and fonts are in public/.
+</details>
 
-## Notes
+---
 
-This export replaces the original hosting wrapper with a standalone Cloudflare Worker. The wall uses an anonymous first-party cookie and stores a hashed visitor identifier in D1. It allows one mark per browser cookie, not a verified identity. Clearing cookies or changing devices gives a new visitor identity. No production database records, account credentials, build cache or chat history are included.
-
-The GitHub activity view and optional live Chennai weather use public network APIs. Embedded project previews depend on the external sites. The assistant matches local portfolio text. The failure lab runs simulations entirely in the browser.
-
-Run `npm test` with Node.js 24 to check the room assets and exercise the wall API against an in-memory database. Run `npm run check` to validate deployment without publishing.
+**Samala Rohith Reddy** · [GitHub](https://github.com/Rohith20062509) · [LinkedIn](https://www.linkedin.com/in/rohithreddy2006/)
